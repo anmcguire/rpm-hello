@@ -1,0 +1,34 @@
+name: Build Hello World RPM (RHEL 9.6)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-rpm:
+    runs-on: ubuntu-latest
+    container:
+      image: registry.access.redhat.com/ubi9/ubi:9.6
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install RPM build tools
+        run: dnf install -y rpm-build tar gzip
+
+      - name: Build RPM
+        run: |
+          mkdir -p ~/rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+          cp hello-world.spec ~/rpmbuild/SPECS/
+          tar -czf ~/rpmbuild/SOURCES/hello-world-1.0.0.tar.gz \
+            --transform 's,^,hello-world-1.0.0/,' hello.sh
+          rpmbuild -bb --define "dist .el9" ~/rpmbuild/SPECS/hello-world.spec
+
+      - name: Upload RPM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hello-world-rpm
+          retention-days: 7
+          path: /root/rpmbuild/RPMS/noarch/*.rpm
