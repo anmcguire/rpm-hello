@@ -13,7 +13,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install RPM build tools
         run: dnf install -y rpm-build tar gzip
@@ -30,8 +30,9 @@ jobs:
             "$PWD/rpmbuild/SPECS/hello-world.spec"
 
       - name: Upload RPM artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
+          archive: false
           name: hello-world-rpm
           retention-days: 7
           path: rpmbuild/RPMS/noarch/*.rpm
