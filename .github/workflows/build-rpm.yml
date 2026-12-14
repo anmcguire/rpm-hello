@@ -20,15 +20,18 @@ jobs:
 
       - name: Build RPM
         run: |
-          mkdir -p ~/rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
-          cp hello-world.spec ~/rpmbuild/SPECS/
-          tar -czf ~/rpmbuild/SOURCES/hello-world-1.0.0.tar.gz \
+          mkdir -p "$PWD/rpmbuild"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+          cp hello-world.spec "$PWD/rpmbuild/SPECS/"
+          tar -czf "$PWD/rpmbuild/SOURCES/hello-world-1.0.0.tar.gz" \
             --transform 's,^,hello-world-1.0.0/,' hello.sh
-          rpmbuild -bb --define "dist .el9" ~/rpmbuild/SPECS/hello-world.spec
+          rpmbuild -bb \
+            --define "_topdir $PWD/rpmbuild" \
+            --define "dist .el9" \
+            "$PWD/rpmbuild/SPECS/hello-world.spec"
 
       - name: Upload RPM artifact
         uses: actions/upload-artifact@v4
         with:
           name: hello-world-rpm
           retention-days: 7
-          path: /root/rpmbuild/RPMS/noarch/*.rpm
+          path: rpmbuild/RPMS/noarch/*.rpm
